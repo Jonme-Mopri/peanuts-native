@@ -2,6 +2,8 @@
 
 Base 1.0.0 (`v0`, SDK 19.3.13) and update 1.1.0 (`v131072`, SDK 19.3.15). **Retro Studios' engine** (little-endian `RFRM` forms, 60-byte `ADIR` entries, Zstd-compressed `MTRL` bodies and `SNVN` program records), rendering with **NVN**. Modules `main`, `subsdk0` (`NintendoSDK_movie`) and `sdk`. Sibling profiles: [Metroid Prime Remastered](../010012101468C000/README.md) (SDK 12.3.1) and [Donkey Kong Country: Tropical Freeze](../0100C1F0051B6000/README.md) (SDK 4.4.0). Unlike those two titles, `main` is stripped of C++ exports (30 dynamic exports: `nnMain`, `nninitStartup`, and standard allocator entry points).
 
+bombastompa profiled update 1.1.0 first, in [PR #1156](https://github.com/igawa6/peanuts-native/pull/1156) (opened 2026-11-30, closed in favour of this profile): about three hours of play past the first boss at about 60 fps on an Odin 3 Portal. This profile's `shader_files.tsv`, `shader_pairs.tsv`, `shader_facts.tsv` and `pso_pairs.tsv` are the same as theirs.
+
 ## Status
 
 Bring-up profile (not in any release list). Reaches 3D gameplay (Volt Forge and open-world zones) on Android with Turnip on a local test build of `v131072` (1.1.0) carrying pending general host Vulkan/NVN fixes (each tracked as its own host PR; stock `dev` alone does not yet include all of them). Across four playable sessions on 2026-12-03 (11.8 min, 21.6 min, 78.3 min / 278,197 frames, and 7.0 min), gameplay held **60.2 median fps** (1.9-2.9 ms GPU p50, 1080p AVC movies via `c2.qti.avc.decoder`, 48 kHz AAudio, 0 Vulkan/shader errors across 2,848 graphics + 6 compute pipelines).
@@ -36,7 +38,7 @@ Known stability and memory blockers remain open (see [Open](#open)):
 
 | Setting | Where | Why |
 |---|---|---|
-| 4 GB layout: `mem_reserve 0x100000000`, `mem_alias 0x10000000`, `mem_stack 0x10000000`, `app_pool 0xCD500000` | [`game.tsv`](game.tsv) | verified by disassembly of `nninitStartup` (`main+0x89fd30` in 1.0.0, `main+0x88d8b0` in 1.1.0): binary-searches `nn::os::SetMemoryHeapSize` from 8 GiB down in 2 MiB steps, then allocates a 16 MiB block via `AllocateMemoryBlock` for `StandardAllocator::Initialize(ptr, size, false)`, matching [Metroid Prime Remastered](../010012101468C000/README.md) and [Donkey Kong Country: Tropical Freeze](../0100C1F0051B6000/README.md) ([memory.md](../../../docs/reference/memory.md#a-heap-request-beyond-the-heap-region-returns-resultoutofmemory)) |
+| 4 GB layout: `mem_reserve 0x100000000`, `mem_alias 0x10000000`, `mem_stack 0x10000000`, `app_pool 0xCD500000` | [`game.tsv`](game.tsv) | verified by disassembly of `nninitStartup` (`main+0x89fd30` in 1.0.0, `main+0x88d8b0` in 1.1.0): binary-searches `nn::os::SetMemoryHeapSize` from 8 GiB down in 2 MiB steps, then allocates a 16 MiB block via `AllocateMemoryBlock` for `StandardAllocator::Initialize(ptr, size, false)`, matching [Metroid Prime Remastered](../010012101468C000/README.md) and [Donkey Kong Country: Tropical Freeze](../0100C1F0051B6000/README.md) ([memory.md](../../../peanuts-docs/reference/memory.md#a-heap-request-beyond-the-heap-region-returns-resultoutofmemory)) |
 | `sys_resource 0x0` | `game.tsv` | both `main.npdm` files declare 0 MB of system resource; `IsVirtualAddressMemoryEnabled` is false |
 | No `mem_used` | | rewritten Android modules total 47.16 MiB (`v0`) / 47.35 MiB (`v131072`), below the default 64 MiB (`0x4000000`) |
 | `modules main subsdk0 sdk` | `game.tsv` | every module `main` imports from (`subsdk0` is `NintendoSDK_movie`) |
